@@ -1,19 +1,17 @@
 // api/products.js
 // REST API for Products CRUD
 import { supabase } from './_supabase.js';
+import { setCorsHeaders, isAdminAuthenticated } from './_auth.js';
 
 export default async function handler(req, res) {
-  // Set CORS headers
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  setCorsHeaders(req, res, 'GET, POST, PUT, DELETE, OPTIONS');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
 
   try {
-    // 1. GET /api/products -> List all products
+    // 1. GET /api/products -> List all products (public)
     if (req.method === 'GET') {
       const { data, error } = await supabase
         .from('products')
@@ -22,6 +20,11 @@ export default async function handler(req, res) {
 
       if (error) return res.status(500).json({ success: false, error: error.message });
       return res.status(200).json({ success: true, data });
+    }
+
+    // Mutating operations require admin authentication
+    if (!isAdminAuthenticated(req)) {
+      return res.status(401).json({ success: false, error: 'Unauthorized: Admin authentication required.' });
     }
 
     // 2. PUT /api/products -> Update a product (prices, B1G1 status, etc.)

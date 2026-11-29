@@ -105,7 +105,6 @@ export default function CheckoutPage({
   // Coupon state
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState('');
-  const [couponDiscount, setCouponDiscount] = useState(0);
   const [showCouponInput, setShowCouponInput] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
 
@@ -308,6 +307,10 @@ export default function CheckoutPage({
     .reduce((sum, item) => sum + Math.max(0, (item.originalPrice - item.price) * item.quantity), 0);
 
   const baseDiscount = productDiscount + bogoDiscount + freeGiftDiscount;
+  // Dynamically recalculate coupon discount whenever subtotal or appliedCoupon changes
+  const couponDiscount = (appliedCoupon === 'KESHIRA10' || appliedCoupon === 'SAVE10')
+    ? Math.round(subtotal * 0.1)
+    : 0;
   const totalDiscount = baseDiscount + couponDiscount;
 
   // Dynamic Shipping Calculation:
@@ -323,10 +326,9 @@ export default function CheckoutPage({
     const cleanCode = couponCode.trim().toUpperCase();
     if (cleanCode === 'KESHIRA10' || cleanCode === 'SAVE10') {
       const disc = Math.round(subtotal * 0.1);
-      setCouponDiscount(disc);
       setAppliedCoupon(cleanCode);
       setShowCouponInput(false);
-      if (showToast) showToast(`✓ Coupon "${cleanCode}" applied! ₹${disc} discount added.`, 'success');
+      if (showToast) showToast(`Coupon "${cleanCode}" applied! ₹${disc} discount added.`, 'success');
     } else {
       if (showToast) showToast('Invalid coupon code. Try KESHIRA10 or SAVE10.', 'warning');
     }

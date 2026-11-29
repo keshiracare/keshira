@@ -1,12 +1,10 @@
 // api/offers.js
 // REST API for Store Promotions and Coupons CRUD
 import { supabase } from './_supabase.js';
+import { setCorsHeaders, isAdminAuthenticated } from './_auth.js';
 
 export default async function handler(req, res) {
-  // CORS headers
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  setCorsHeaders(req, res, 'GET, POST, PUT, DELETE, OPTIONS');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -28,6 +26,11 @@ export default async function handler(req, res) {
         promotions: promoRes.data,
         coupons: couponsRes.data
       });
+    }
+
+    // Mutating operations require admin authentication
+    if (!isAdminAuthenticated(req)) {
+      return res.status(401).json({ success: false, error: 'Unauthorized: Admin authentication required.' });
     }
 
     // 2. PUT /api/offers -> Update promotions, coupons, or master B1G1 switch

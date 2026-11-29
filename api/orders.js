@@ -1,26 +1,28 @@
 // api/orders.js
 // REST API for Orders CRUD and Telegram payment confirmation actions
 import { supabase } from './_supabase.js';
+import { setCorsHeaders, isAdminAuthenticated } from './_auth.js';
 
 export default async function handler(req, res) {
-  // CORS headers
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  setCorsHeaders(req, res, 'GET, POST, PUT, OPTIONS');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
 
   try {
-    // 1. GET /api/orders -> List orders
+    // 1. GET /api/orders -> List orders (Admin) or track single order by ID
     if (req.method === 'GET') {
       const { limit = 50, id } = req.query;
+      const isAdmin = isAdminAuthenticated(req);
 
       if (id) {
+        const selectFields = isAdmin
+          ? '*'
+          : 'id, status, payment_status, total_amount, subtotal, discount, coupon_code, created_at, items';
         const { data, error } = await supabase
           .from('orders')
-          .select('*')
+          .select(selectFields)
           .eq('id', id)
           .maybeSingle();
 
@@ -28,18 +30,26 @@ export default async function handler(req, res) {
         return res.status(200).json({ success: true, order: data });
       }
 
+      if (!isAdmin) {
+        return res.status(401).json({ success: false, error: 'Unauthorized: Admin authentication required.' });
+      }
+
       const { data, error } = await supabase
         .from('orders')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(Number(limit));
+        .limit(Math.min(Number(limit) || 50, 200));
 
       if (error) return res.status(500).json({ success: false, error: error.message });
       return res.status(200).json({ success: true, count: data.length, orders: data });
     }
 
-    // 2. PUT /api/orders -> Update order status or admin notes
+    // 2. PUT /api/orders -> Update order status or admin notes (Admin only)
     if (req.method === 'PUT') {
+      if (!isAdminAuthenticated(req)) {
+        return res.status(401).json({ success: false, error: 'Unauthorized: Admin authentication required.' });
+      }
+
       const { id, status, admin_notes, payment_status, utr, order_data } = req.body;
       if (!id) return res.status(400).json({ success: false, error: 'Order id is required.' });
 
@@ -60,7 +70,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true, order: data[0] });
     }
 
-    // 3. POST /api/orders -> Insert new normalized order
+    // 3. POST /api/orders -> Insert new normalized order with server-side price verification
     if (req.method === 'POST') {
       const {
         id,
@@ -70,46 +80,109 @@ export default async function handler(req, res) {
         customer_name,
         phone,
         utr,
-        total_amount,
-        subtotal,
-        discount,
         coupon_code,
         shipping_address,
         city,
         pincode,
         payment_method = 'UPI',
-        payment_status = 'Pending Verification',
-        items,
-        status = 'Received',
-        admin_notes = ''
+        items
       } = req.body;
 
       if (!id || !order_data) {
         return res.status(400).json({ success: false, error: 'Order id and order_data are required.' });
       }
 
+      const rawItems = Array.isArray(items) ? items : (Array.isArray(order_data.items) ? order_data.items : []);
+      if (rawItems.length === 0) {
+        return res.status(400).json({ success: false, error: 'Order must contain at least one item.' });
+      }
+
+      // Fetch authoritative product prices from Supabase if available
+      const { data: dbProducts } = await supabase.from('products').select('id, price, original_price, is_bogo');
+      const productMap = new Map((dbProducts || []).map(p => [String(p.id), p]));
+
+      let serverSubtotal = 0;
+      let hasPaidItem = false;
+      const sanitizedItems = [];
+
+      for (const item of rawItems) {
+        const qty = Math.floor(Number(item.quantity));
+        if (!Number.isFinite(qty) || qty < 1 || qty > 50) {
+          return res.status(400).json({ success: false, error: 'Invalid item quantity.' });
+        }
+
+        const isFreeBogo = Boolean(item.isFreeBogoItem);
+        const isFreeGift = Boolean(item.isFreeGiftItem);
+        const dbProd = productMap.get(String(item.id));
+        const unitPrice = isFreeBogo || isFreeGift
+          ? 0
+          : (dbProd && Number(dbProd.price) > 0 ? Number(dbProd.price) : Number(item.price));
+
+        if (!isFreeBogo && !isFreeGift) {
+          if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
+            return res.status(400).json({ success: false, error: 'Invalid item price.' });
+          }
+          hasPaidItem = true;
+          serverSubtotal += unitPrice * qty;
+        }
+
+        sanitizedItems.push({ ...item, quantity: qty, price: unitPrice });
+      }
+
+      if (!hasPaidItem || serverSubtotal <= 0) {
+        return res.status(400).json({ success: false, error: 'Order must include at least one paid item.' });
+      }
+
+      // Server-side coupon validation
+      const cleanCoupon = String(coupon_code || order_data.couponCode || '').trim().toUpperCase();
+      let serverCouponDiscount = 0;
+      if (cleanCoupon) {
+        const { data: dbCoupon } = await supabase
+          .from('coupons')
+          .select('code, discount_percent, is_active')
+          .eq('code', cleanCoupon)
+          .maybeSingle();
+
+        if (dbCoupon && dbCoupon.is_active) {
+          const pct = Math.min(Math.max(Number(dbCoupon.discount_percent) || 0, 0), 50);
+          serverCouponDiscount = Math.round(serverSubtotal * (pct / 100));
+        } else if (cleanCoupon === 'KESHIRA10' || cleanCoupon === 'SAVE10') {
+          serverCouponDiscount = Math.round(serverSubtotal * 0.1);
+        }
+      }
+
+      const serverShipping = serverSubtotal >= 499 ? 0 : 49;
+      const serverTotal = Math.max(1, serverSubtotal - serverCouponDiscount + serverShipping);
       const shipping = order_data.shippingAddress || {};
 
       const row = {
         id,
-        order_data,
+        order_data: {
+          ...order_data,
+          items: sanitizedItems,
+          subtotal: serverSubtotal,
+          couponDiscount: serverCouponDiscount,
+          couponCode: serverCouponDiscount > 0 ? cleanCoupon : '',
+          shipping: serverShipping,
+          total: serverTotal
+        },
         email: email || shipping.email || '',
         normalized_email: normalized_email || (shipping.email || '').toLowerCase().trim(),
         customer_name: customer_name || shipping.fullName || '',
         phone: phone || shipping.phone || '',
         utr: utr || order_data.utr || '',
-        total_amount: total_amount !== undefined ? Number(total_amount) : Number(order_data.total || 0),
-        subtotal: subtotal !== undefined ? Number(subtotal) : Number(order_data.subtotal || order_data.total || 0),
-        discount: discount !== undefined ? Number(discount) : Number(order_data.discount || order_data.couponDiscount || 0),
-        coupon_code: coupon_code || order_data.couponCode || '',
+        total_amount: serverTotal,
+        subtotal: serverSubtotal,
+        discount: serverCouponDiscount,
+        coupon_code: serverCouponDiscount > 0 ? cleanCoupon : '',
         shipping_address: shipping_address || shipping.address || '',
         city: city || shipping.city || '',
         pincode: pincode || shipping.pinCode || '',
         payment_method: payment_method || order_data.paymentMethod || 'UPI',
-        payment_status: payment_status || (order_data.utr?.includes('Verified') ? 'Verified' : 'Pending Verification'),
-        items: items || order_data.items || [],
-        status,
-        admin_notes,
+        payment_status: 'Pending Verification',
+        items: sanitizedItems,
+        status: 'Received',
+        admin_notes: '',
         created_at: new Date().toISOString()
       };
 

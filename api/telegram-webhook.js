@@ -18,9 +18,17 @@ export default async function handler(req, res) {
   }
 
   const TELEGRAM_BOT_TOKEN = process.env.VITE_TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_BOT_TOKEN;
+  const TELEGRAM_WEBHOOK_SECRET = process.env.TELEGRAM_WEBHOOK_SECRET;
   const SERVICE_ID = process.env.VITE_EMAILJS_SERVICE_ID || 'service_ez47q6c';
   const TEMPLATE_ID = process.env.VITE_EMAILJS_TEMPLATE_ID || 'template_felpos2';
   const PUBLIC_KEY = process.env.VITE_EMAILJS_PUBLIC_KEY || 'dUvyAAVmDEHvYT4Nb';
+
+  if (TELEGRAM_WEBHOOK_SECRET) {
+    const incomingSecret = req.headers['x-telegram-bot-api-secret-token'];
+    if (incomingSecret !== TELEGRAM_WEBHOOK_SECRET) {
+      return res.status(401).json({ ok: false, error: 'Unauthorized webhook request' });
+    }
+  }
 
   try {
     const update = req.body;

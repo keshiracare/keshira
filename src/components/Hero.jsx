@@ -152,7 +152,7 @@ export default function Hero({ storeOffers: propStoreOffers }) {
           <div className="hero-eyebrow-row">
             <span className="hero-eyebrow-text">{active.eyebrow}</span>
             <span className="hero-eyebrow-sep">/</span>
-            <span className="hero-rating-badge">★ {stats.avgRating} ({stats.totalStories} verified)</span>
+            <span className="hero-rating-badge">★ {stats.avgRating} ({stats.totalStories})</span>
           </div>
 
           {/* Offer Pill */}
@@ -216,7 +216,7 @@ export default function Hero({ storeOffers: propStoreOffers }) {
               alt={active.title} 
               className="hero-product-img"
               loading="eager"
-              fetchpriority="high"
+              fetchPriority="high"
               decoding="async"
               width="520"
               height="442"
