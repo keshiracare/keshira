@@ -35,7 +35,6 @@ const CollectionsShop = lazy(() => import('./components/CollectionsShop'));
 const HairCarePage = lazy(() => import('./components/HairCarePage'));
 const HairQuiz = lazy(() => import('./components/HairQuiz'));
 const SearchModal = lazy(() => import('./components/SearchModal'));
-const PromoPopup = lazy(() => import('./components/PromoPopup'));
 const SubscriptionPortal = lazy(() => import('./components/SubscriptionPortal'));
 const AboutUs = lazy(() => import('./components/AboutUs'));
 const ContactUs = lazy(() => import('./components/ContactUs'));
@@ -64,7 +63,6 @@ export default function App() {
   const [isPortalOpen, setIsPortalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [policyModal, setPolicyModal] = useState({ isOpen: false, type: '' });
-  const [isPromoOpen, setIsPromoOpen] = useState(false);
   const [clickCount, setClickCount] = useState(0);
 
   // Client-side Routing State for Minimalist Multi-Page Architecture
@@ -125,23 +123,6 @@ export default function App() {
       delete window.navigateTo;
     };
   }, []);
-
-  // Auto-show promo advertisement popup after a brief delay (1.2s) only if user hasn't closed/dismissed it before
-  useEffect(() => {
-    const hasDismissed = localStorage.getItem('keshira_promo_dismissed');
-    if (!hasDismissed) {
-      const timer = setTimeout(() => {
-        setIsPromoOpen(true);
-      }, 1200);
-      return () => clearTimeout(timer);
-    }
-  }, []);
-
-  const handleClosePromo = () => {
-    setIsPromoOpen(false);
-    // Permanently remember that the user clicked close on this browser
-    localStorage.setItem('keshira_promo_dismissed', 'true');
-  };
 
   const handleOpenPolicy = (type) => {
     setPolicyModal({ isOpen: true, type });
@@ -692,7 +673,6 @@ export default function App() {
         >
           <button
             type="button"
-            onClick={() => setIsPromoOpen(true)}
             aria-label="Previous announcement"
             style={{
               width: '20px',
@@ -714,8 +694,7 @@ export default function App() {
           </button>
 
           <div 
-            onClick={() => setIsPromoOpen(true)}
-            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
           >
             <span>
               {storeOffers?.isBogoEnabled 
@@ -726,7 +705,6 @@ export default function App() {
 
           <button
             type="button"
-            onClick={() => setIsPromoOpen(true)}
             aria-label="Next announcement"
             style={{
               width: '20px',
@@ -981,15 +959,6 @@ export default function App() {
           {policyModal.type === 'terms' && <TermsAndConditions />}
           {policyModal.type === 'refund' && <RefundPolicy />}
         </PolicyModal>
-
-        {/* Promotional Advertisement Popup */}
-        {isPromoOpen && (
-          <PromoPopup 
-            isOpen={isPromoOpen}
-            onClose={handleClosePromo}
-            onClaimOffer={handleClaimPromoOffer}
-          />
-        )}
 
         {/* Global Predictive Search Modal */}
         {isSearchOpen && (
