@@ -36,7 +36,6 @@ export default function CheckoutPage({
         variant: item.variant || '',
         subVariant: item.subVariant || '',
         bundleItems: item.bundleItems || null,
-        isFreeBogoItem: Boolean(item.isFreeBogoItem),
         isFreeGiftItem: Boolean(item.isFreeGiftItem),
         price: Number(item.price) || (item.price === 0 ? 0 : 1299),
         originalPrice: Number(item.originalPrice) || (item.price === 0 ? 199 : Math.round((Number(item.price) || 1299) * 1.15)),
@@ -56,7 +55,6 @@ export default function CheckoutPage({
         variant: item.variant || '',
         subVariant: item.subVariant || '',
         bundleItems: item.bundleItems || null,
-        isFreeBogoItem: Boolean(item.isFreeBogoItem),
         isFreeGiftItem: Boolean(item.isFreeGiftItem),
         price: Number(item.price) || (item.price === 0 ? 0 : 1299),
         originalPrice: Number(item.originalPrice) || (item.price === 0 ? 199 : Math.round((Number(item.price) || 1299) * 1.15)),
@@ -293,20 +291,15 @@ export default function CheckoutPage({
   // Breakdown discounts:
   // 1. Free complimentary gift or free promo items value
   const freeGiftDiscount = items
-    .filter(item => item.isFreeGiftItem || item.price === 0 && !item.isFreeBogoItem)
+    .filter(item => item.isFreeGiftItem || item.price === 0)
     .reduce((sum, item) => sum + item.originalPrice * item.quantity, 0);
 
-  // 2. Buy 1 Get 1 Free (B1G1) savings
-  const bogoDiscount = items
-    .filter(item => item.isFreeBogoItem)
-    .reduce((sum, item) => sum + item.originalPrice * item.quantity, 0);
-
-  // 3. Retail product price discount (MRP vs Selling price for regular paid items)
+  // 2. Retail product price discount (MRP vs Selling price for regular paid items)
   const productDiscount = items
-    .filter(item => !item.isFreeGiftItem && !item.isFreeBogoItem && item.price > 0)
+    .filter(item => !item.isFreeGiftItem && item.price > 0)
     .reduce((sum, item) => sum + Math.max(0, (item.originalPrice - item.price) * item.quantity), 0);
 
-  const baseDiscount = productDiscount + bogoDiscount + freeGiftDiscount;
+  const baseDiscount = productDiscount + freeGiftDiscount;
   // Dynamically recalculate coupon discount whenever subtotal or appliedCoupon changes
   const couponDiscount = (appliedCoupon === 'KESHIRA10' || appliedCoupon === 'SAVE10')
     ? Math.round(subtotal * 0.1)
@@ -314,8 +307,9 @@ export default function CheckoutPage({
   const totalDiscount = baseDiscount + couponDiscount;
 
   // Dynamic Shipping Calculation:
-  // Free delivery for orders >= ₹499. ₹49 flat shipping for orders below ₹499.
-  const isFreeShipping = subtotal >= 499 || items.length === 0;
+  // Free delivery threshold (matches store_promotions.free_shipping_above = 300).
+  const freeShippingThreshold = 300;
+  const isFreeShipping = subtotal >= freeShippingThreshold || items.length === 0;
   const shippingCharge = isFreeShipping ? 0 : 49;
   const orderTotal = Math.max(0, subtotal - couponDiscount + shippingCharge);
   const discountPercent = itemTotal > 0 ? Math.round((totalDiscount / itemTotal) * 100) : 0;
@@ -745,7 +739,7 @@ export default function CheckoutPage({
                               {item.subVariant}
                             </span>
                           )}
-                          {(item.price === 0 || item.isFreeBogoItem || item.isFreeGiftItem) && (
+                          {(item.price === 0 || item.isFreeGiftItem) && (
                             <span style={{
                               backgroundColor: item.isFreeGiftItem ? '#FEF3C7' : '#DCFCE7',
                               color: item.isFreeGiftItem ? '#92400E' : '#166534',
@@ -754,7 +748,7 @@ export default function CheckoutPage({
                               fontSize: '0.68rem',
                               fontWeight: 700
                             }}>
-                              {item.isFreeGiftItem ? '🎁 COMPLIMENTARY GIFT' : '🎁 FREE B1G1'}
+                              {item.isFreeGiftItem ? '🎁 COMPLIMENTARY GIFT' : '🎁 FREE GIFT'}
                             </span>
                           )}
                         </div>
@@ -880,14 +874,6 @@ export default function CheckoutPage({
                 </div>
               )}
 
-              {/* Free B1G1 Item Savings */}
-              {bogoDiscount > 0 && (
-                <div className="checkout-summary-row">
-                  <span>Buy 1 Get 1 Free Offer</span>
-                  <span className="checkout-discount-val">-₹{bogoDiscount}</span>
-                </div>
-              )}
-
               {/* Complimentary Free Gift */}
               {freeGiftDiscount > 0 && (
                 <div className="checkout-summary-row">
@@ -896,6 +882,11 @@ export default function CheckoutPage({
                 </div>
               )}
 
+              <div className="checkout-summary-row">
+                <span>Subtotal</span>
+                <span>₹{subtotal}</span>
+              </div>
+
               {/* Coupon Code Savings */}
               {couponDiscount > 0 && (
                 <div className="checkout-summary-row">
@@ -903,11 +894,6 @@ export default function CheckoutPage({
                   <span className="checkout-discount-val">-₹{couponDiscount}</span>
                 </div>
               )}
-
-              <div className="checkout-summary-row">
-                <span>Subtotal</span>
-                <span>₹{subtotal}</span>
-              </div>
 
               <div className="checkout-summary-row">
                 <span>

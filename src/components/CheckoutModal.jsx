@@ -240,43 +240,43 @@ export default function CheckoutModal({
         adminNotes: ''
       };
 
-      // Save to Supabase Database with fully normalized columns
+      // Save to Database via server-verified /api/orders endpoint
       try {
-        const { error } = await supabase.from('orders').upsert({
-          id: newOrder.id,
-          order_data: newOrder,
-          email: shippingForm.email.trim().toLowerCase(),
-          normalized_email: normalizeEmail(shippingForm.email),
-          customer_name: shippingForm.fullName?.trim() || '',
-          phone: shippingForm.phone?.trim() || '',
-          utr: paymentForm.utr.trim() || 'Pending Verification',
-          total_amount: effectiveTotal,
-          subtotal: effectiveSubtotal,
-          discount: effectiveDiscount,
-          coupon_code: orderSummary.couponCode || '',
-          shipping_address: shippingForm.address?.trim() || '',
-          city: shippingForm.city?.trim() || '',
-          pincode: shippingForm.pinCode?.trim() || '',
-          payment_method: 'UPI',
-          payment_status: paymentForm.utr.trim() ? 'Pending Verification' : 'Awaiting Payment',
-          items: cart,
-          status: 'Received',
-          admin_notes: ''
+        const apiRes = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: newOrder.id,
+            order_data: newOrder,
+            email: shippingForm.email.trim().toLowerCase(),
+            normalized_email: normalizeEmail(shippingForm.email),
+            customer_name: shippingForm.fullName?.trim() || '',
+            phone: shippingForm.phone?.trim() || '',
+            utr: paymentForm.utr.trim() || 'Pending Verification',
+            coupon_code: orderSummary.couponCode || '',
+            shipping_address: shippingForm.address?.trim() || '',
+            city: shippingForm.city?.trim() || '',
+            pincode: shippingForm.pinCode?.trim() || '',
+            payment_method: 'UPI',
+            items: cart
+          })
         });
-        if (error) {
-          console.error('Error saving order to Supabase:', error);
-        } else {
-          console.log('Order saved to Supabase successfully.');
+        const apiJson = await apiRes.json().catch(() => ({}));
+        if (!apiRes.ok || !apiJson.success) {
+          console.error('Error saving order via /api/orders:', apiJson.error || apiRes.statusText);
+          setIsSubmitting(false);
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('keshira:toast', {
+              detail: { message: apiJson.error || 'Could not place order. Please try again.', type: 'error' }
+            }));
+          }
+          return;
         }
       } catch (err) {
-        console.error('Error saving order to Supabase:', err);
+        console.error('Error saving order via /api/orders:', err);
+        setIsSubmitting(false);
+        return;
       }
-
-      // Save to localStorage
-      const savedOrders = localStorage.getItem('keshira_orders');
-      const orderList = savedOrders ? JSON.parse(savedOrders) : [];
-      orderList.unshift(newOrder);
-      localStorage.setItem('keshira_orders', JSON.stringify(orderList));
 
       // Trigger notifications
       sendOrderEmail(newOrder);
@@ -598,9 +598,11 @@ export default function CheckoutModal({
                 <span className="pay-summary-title">
                   Order Summary ({totalCartItemsCount} {totalCartItemsCount === 1 ? 'item' : 'items'})
                 </span>
-                <span className="pay-summary-free-gift-tag">
-                  🎁 Free Gift Added
-                </span>
+                {cart.some(i => i.isFreeGiftItem || i.isFreeBogoItem) && (
+                  <span className="pay-summary-free-gift-tag">
+                    🎁 Free Gift Added
+                  </span>
+                )}
               </div>
               <div className="pay-summary-trigger-right">
                 <span className="pay-summary-amount">
@@ -639,9 +641,6 @@ export default function CheckoutModal({
                           </div>
                           <div className="pay-summary-item-variant">
                             {item.variant} • Qty {item.quantity}
-                            {item.isFreeBogoItem && (
-                              <span style={{ marginLeft: '6px', color: '#059669', fontWeight: 700 }}>[B1G1 Free]</span>
-                            )}
                             {item.isFreeGiftItem && (
                               <span style={{ marginLeft: '6px', color: '#B45309', fontWeight: 700 }}>[Free Gift]</span>
                             )}
@@ -666,7 +665,7 @@ export default function CheckoutModal({
                   </div>
                   {orderSummary.discount > 0 && (
                     <div className="pay-breakdown-row discount">
-                      <span>{orderSummary.bogoDiscount > 0 ? 'B1G1 / Promotional Savings' : 'Promotional Savings'}</span>
+                      <span>Promotional Savings</span>
                       <span>-₹{orderSummary.discount}</span>
                     </div>
                   )}

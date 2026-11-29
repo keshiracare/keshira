@@ -97,12 +97,18 @@ export default async function handler(req, res) {
         return res.status(400).json({ success: false, error: 'Order must contain at least one item.' });
       }
 
-      // Fetch authoritative product prices from Supabase if available
-      const { data: dbProducts } = await supabase.from('products').select('id, price, original_price, is_bogo');
+      // Fetch authoritative product prices from Supabase
+      const { data: dbProducts, error: prodErr } = await supabase
+        .from('products')
+        .select('id, price, original_price');
+      if (prodErr) {
+        return res.status(500).json({ success: false, error: 'Failed to verify product catalog.' });
+      }
       const productMap = new Map((dbProducts || []).map(p => [String(p.id), p]));
 
       let serverSubtotal = 0;
       let hasPaidItem = false;
+      let freeGiftCount = 0;
       const sanitizedItems = [];
 
       for (const item of rawItems) {
@@ -111,29 +117,35 @@ export default async function handler(req, res) {
           return res.status(400).json({ success: false, error: 'Invalid item quantity.' });
         }
 
-        const isFreeBogo = Boolean(item.isFreeBogoItem);
+        const itemId = String(item.id || '').trim();
         const isFreeGift = Boolean(item.isFreeGiftItem);
-        const dbProd = productMap.get(String(item.id));
-        const unitPrice = isFreeBogo || isFreeGift
-          ? 0
-          : (dbProd && Number(dbProd.price) > 0 ? Number(dbProd.price) : Number(item.price));
+        const dbProd = productMap.get(itemId);
 
-        if (!isFreeBogo && !isFreeGift) {
-          if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
-            return res.status(400).json({ success: false, error: 'Invalid item price.' });
-          }
-          hasPaidItem = true;
-          serverSubtotal += unitPrice * qty;
+        if (!isFreeGift && (!dbProd || !Number.isFinite(Number(dbProd.price)) || Number(dbProd.price) <= 0)) {
+          return res.status(400).json({ success: false, error: `Unknown or invalid product: ${itemId}` });
         }
 
+        if (isFreeGift) {
+          freeGiftCount += qty;
+        } else {
+          hasPaidItem = true;
+          serverSubtotal += Number(dbProd.price) * qty;
+        }
+
+        const unitPrice = isFreeGift ? 0 : Number(dbProd.price);
         sanitizedItems.push({ ...item, quantity: qty, price: unitPrice });
+      }
+
+      // Verify Free Gift eligibility (₹399+ subtotal, max 1)
+      if (freeGiftCount > 0 && (serverSubtotal < 399 || freeGiftCount > 1)) {
+        return res.status(400).json({ success: false, error: 'Free gift eligibility not met.' });
       }
 
       if (!hasPaidItem || serverSubtotal <= 0) {
         return res.status(400).json({ success: false, error: 'Order must include at least one paid item.' });
       }
 
-      // Server-side coupon validation
+      // Server-side coupon validation (DB only)
       const cleanCoupon = String(coupon_code || order_data.couponCode || '').trim().toUpperCase();
       let serverCouponDiscount = 0;
       if (cleanCoupon) {
@@ -146,12 +158,18 @@ export default async function handler(req, res) {
         if (dbCoupon && dbCoupon.is_active) {
           const pct = Math.min(Math.max(Number(dbCoupon.discount_percent) || 0, 0), 50);
           serverCouponDiscount = Math.round(serverSubtotal * (pct / 100));
-        } else if (cleanCoupon === 'KESHIRA10' || cleanCoupon === 'SAVE10') {
-          serverCouponDiscount = Math.round(serverSubtotal * 0.1);
         }
       }
 
-      const serverShipping = serverSubtotal >= 499 ? 0 : 49;
+      const { data: promoRow } = await supabase
+        .from('store_promotions')
+        .select('free_shipping_above, is_free_shipping_enabled')
+        .limit(1)
+        .maybeSingle();
+      const freeShippingAbove = (promoRow && promoRow.is_free_shipping_enabled !== false && Number(promoRow.free_shipping_above) > 0)
+        ? Number(promoRow.free_shipping_above)
+        : 300;
+      const serverShipping = serverSubtotal >= freeShippingAbove ? 0 : 49;
       const serverTotal = Math.max(1, serverSubtotal - serverCouponDiscount + serverShipping);
       const shipping = order_data.shippingAddress || {};
 

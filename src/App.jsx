@@ -159,11 +159,6 @@ export default function App() {
     const handleOffersUpdated = (e) => {
       const updatedOffers = e.detail || getActiveOffers();
       setStoreOffers(updatedOffers);
-
-      // If B1G1 offer was toggled OFF, clean up any auto-added free B1G1 bottles from active cart
-      if (!updatedOffers?.isBogoEnabled) {
-        setCart(prevCart => prevCart.filter(item => !item.isFreeBogoItem && !item.id?.includes('-free-bogo')));
-      }
     };
     window.addEventListener('keshira_offers_updated', handleOffersUpdated);
     return () => window.removeEventListener('keshira_offers_updated', handleOffersUpdated);
@@ -252,56 +247,7 @@ export default function App() {
     setCart((prevCart) => {
       let updatedCart = [...prevCart];
 
-      // Global B1G1 Offer check: must be active store-wide for all non-bundle individual products
-      const activeOffers = getActiveOffers();
-      const isBogoActive = Boolean(
-        storeOffers?.isBogoEnabled !== false &&
-        activeOffers?.isBogoEnabled !== false &&
-        storeOffers?.isBogoEnabled &&
-        newItem.purchaseType !== 'bundle'
-      );
-
-      if (isBogoActive && newItem.purchaseType !== 'bundle' && !newItem.isFreeBogoItem) {
-        // Customer adds 1 paid bottle
-        const existingItemIdx = updatedCart.findIndex((item) => item.id === newItem.id);
-        if (existingItemIdx > -1) {
-          updatedCart[existingItemIdx] = {
-            ...updatedCart[existingItemIdx],
-            quantity: updatedCart[existingItemIdx].quantity + newItem.quantity
-          };
-        } else {
-          updatedCart.push({ ...newItem });
-        }
-
-        // Automatically add the corresponding 2nd FREE bottle of the same product & size
-        const freeItemId = `${newItem.id}-free-bogo`;
-        const freeItemIdx = updatedCart.findIndex((item) => item.id === freeItemId);
-        const freeItem = {
-          ...newItem,
-          id: freeItemId,
-          title: `🎁 ${newItem.title} (FREE B1G1)`,
-          price: 0,
-          originalPrice: newItem.price,
-          isFreeBogoItem: true,
-          parentBogoId: newItem.id
-        };
-
-        if (freeItemIdx > -1) {
-          updatedCart[freeItemIdx] = {
-            ...updatedCart[freeItemIdx],
-            quantity: updatedCart[freeItemIdx].quantity + newItem.quantity
-          };
-        } else {
-          updatedCart.push({
-            ...freeItem,
-            quantity: newItem.quantity
-          });
-        }
-
-        return updatedCart;
-      }
-
-      // Standard non-BOGO item addition
+      // Standard item addition
       const existingItemIdx = updatedCart.findIndex((item) => item.id === newItem.id);
       if (existingItemIdx > -1) {
         updatedCart[existingItemIdx] = {
@@ -398,10 +344,6 @@ export default function App() {
       const targetItem = prevCart.find((item) => item.id === id);
       if (!targetItem) return prevCart;
 
-      // If user clicks +/- on a free B1G1 bottle, we treat it as modifying the parent item
-      const parentId = targetItem.isFreeBogoItem ? targetItem.parentBogoId : id;
-      const freeItemId = `${parentId}-free-bogo`;
-
       // Check if target item or parent has a free 30ml oil gift linked
       const hasFreeGift = targetItem.hasFreeGiftOil || targetItem.parentGiftShampooId;
       const shampooGiftId = targetItem.hasFreeGiftOil ? targetItem.id : targetItem.parentGiftShampooId;
@@ -409,23 +351,17 @@ export default function App() {
 
       // Safety guard: Maximum 10 items per product for retail orders
       const MAX_QTY = 10;
-      const currentParentQty = prevCart.find(i => i.id === parentId)?.quantity || 1;
-      const calculatedQty = currentParentQty + delta;
+      const currentQty = targetItem.quantity || 1;
+      const calculatedQty = currentQty + delta;
       const boundedDelta = delta > 0 
-        ? Math.max(0, Math.min(MAX_QTY, calculatedQty) - currentParentQty)
-        : Math.max(-currentParentQty, delta);
+        ? Math.max(0, Math.min(MAX_QTY, calculatedQty) - currentQty)
+        : Math.max(-currentQty, delta);
 
       let updated = prevCart.map((item) => {
-        if (item.id === parentId) {
-          return { ...item, quantity: Math.min(MAX_QTY, Math.max(0, item.quantity + boundedDelta)) };
-        }
-        if (item.id === freeItemId) {
+        if (item.id === id) {
           return { ...item, quantity: Math.min(MAX_QTY, Math.max(0, item.quantity + boundedDelta)) };
         }
         if (hasFreeGift && item.id === freeGiftOilId && shampooGiftId) {
-          return { ...item, quantity: Math.min(MAX_QTY, Math.max(0, item.quantity + boundedDelta)) };
-        }
-        if (item.id === id && item.id !== parentId && item.id !== freeItemId && item.id !== freeGiftOilId) {
           return { ...item, quantity: Math.min(MAX_QTY, Math.max(0, item.quantity + boundedDelta)) };
         }
         return item;
@@ -445,16 +381,13 @@ export default function App() {
       const targetItem = prevCart.find((item) => item.id === id);
       if (!targetItem) return prevCart;
 
-      const parentId = targetItem.isFreeBogoItem ? targetItem.parentBogoId : id;
-      const freeItemId = `${parentId}-free-bogo`;
-
       // If removing the promo shampoo, also clean up the complimentary free oil gift
       const isPromoShampoo = targetItem.hasFreeGiftOil || targetItem.id === 'keshira-shampoo-hairfall-200ml-one-time-0';
       const isPromoFreeOil = targetItem.isFreeGiftItem || targetItem.id === 'keshira-oil-30ml-free-promo';
       const freeOilId = 'keshira-oil-30ml-free-promo';
 
       return prevCart.filter((item) => {
-        if (item.id === parentId || item.id === freeItemId) return false;
+        if (item.id === id) return false;
         if (isPromoShampoo && item.id === freeOilId) return false;
         if (isPromoFreeOil && item.id === freeOilId) return false;
         return true;
@@ -697,9 +630,7 @@ export default function App() {
             style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
           >
             <span>
-              {storeOffers?.isBogoEnabled 
-                ? 'BUY 1 GET 1 FREE (B1G1) ON ALL SHAMPOOS + FREE HAIR OIL ON ORDERS ₹399+' 
-                : 'FREE PAN-INDIA EXPRESS DELIVERY ON ORDERS ₹300+ • 100% PURE BOTANICAL AYURVEDA'}
+              FREE PAN-INDIA EXPRESS DELIVERY ON ORDERS ₹300+ • 100% PURE BOTANICAL AYURVEDA
             </span>
           </div>
 

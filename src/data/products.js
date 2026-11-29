@@ -1,9 +1,7 @@
 // src/data/products.js
 // Single Source of Truth for Keshira's 4-SKU Lineup and Regimen Bundles.
 // Clean, maintainable, human-readable data structure following the Ponytail philosophy.
-// Store-wide BUY 1 GET 1 FREE (BOGO) Offer:
 // - Single Bottle: Shampoo: 100ml = ₹149 (MRP ₹299), 200ml = ₹249 (MRP ₹499/₹399); Oil: 100ml = ₹299 (MRP ₹499), 200ml = ₹399 (MRP ₹699)
-// - BOGO Pair Offer: Shampoos ₹249 (100ml) or ₹449 (200ml) for 2; Oil ₹349 (100ml) or ₹549 (200ml) for 2!
 
 export const KESHIRA_PRODUCTS = {
   dandruff: {
@@ -14,10 +12,9 @@ export const KESHIRA_PRODUCTS = {
     concern: 'Dandruff & Itchy Scalp',
     concernTag: 'Target: Stubborn Flakes & Itchy Scalp',
     tagline: 'Flake-Free Scalp & Botanical Anti-Fungal Defense with Neem',
-    badge: '🎁 BUY 1 GET 1 FREE • pH 5.5',
+    badge: 'pH 5.5 • DERMATOLOGIST TESTED',
     category: 'Dandruff Care',
     productType: 'shampoo',
-    isBOGO: true,
     pH: '5.5 (Scalp Barrier Optimal)',
     rating: 4.8,
     reviewCount: 312,
@@ -30,18 +27,12 @@ export const KESHIRA_PRODUCTS = {
       '100ml': { 
         size: '100ml', 
         price: 149, 
-        originalPrice: 299,
-        bogoPairPrice: 249,
-        savings: 'BOGO: Buy 1 Get 1 FREE (Pay ₹249 for 2 Bottles • ₹125/bottle)',
-        bogoNotice: 'Buy 1 Get 1 Free • 2nd Bottle Free (₹249 for 2 Bottles)'
+        originalPrice: 299
       },
       '200ml': { 
         size: '200ml', 
         price: 249, 
-        originalPrice: 499,
-        bogoPairPrice: 449,
-        savings: 'BOGO: Buy 1 Get 1 FREE (Pay ₹449 for 2 Bottles • ₹225/bottle)',
-        bogoNotice: 'Buy 1 Get 1 Free • 2nd Bottle Free (₹449 for 2 Bottles)'
+        originalPrice: 499
       }
     },
     defaultSize: '200ml',
@@ -69,10 +60,9 @@ export const KESHIRA_PRODUCTS = {
     concern: 'Dryness & Hair Fall',
     concernTag: 'Target: Dry Strands, Breakage & Hair Fall',
     tagline: 'Deep Moisture & Botanical Follicle Strengthening with Hibiscus',
-    badge: '🎁 BUY 1 GET 1 FREE • ROOT ANCHOR',
+    badge: 'ROOT ANCHOR • pH 5.5',
     category: 'Dryness & Hair Fall',
     productType: 'shampoo',
-    isBOGO: true,
     pH: '5.5 (Acid Mantle Balanced)',
     rating: 4.9,
     reviewCount: 520,
@@ -85,18 +75,12 @@ export const KESHIRA_PRODUCTS = {
       '100ml': { 
         size: '100ml', 
         price: 149, 
-        originalPrice: 299,
-        bogoPairPrice: 249,
-        savings: 'BOGO: Buy 1 Get 1 FREE (Pay ₹249 for 2 Bottles • ₹125/bottle)',
-        bogoNotice: 'Buy 1 Get 1 Free • 2nd Bottle Free (₹249 for 2 Bottles)'
+        originalPrice: 299
       },
       '200ml': { 
         size: '200ml', 
         price: 249, 
-        originalPrice: 499,
-        bogoPairPrice: 449,
-        savings: 'BOGO: Buy 1 Get 1 FREE (Pay ₹449 for 2 Bottles • ₹225/bottle)',
-        bogoNotice: 'Buy 1 Get 1 Free • 2nd Bottle Free (₹449 for 2 Bottles)'
+        originalPrice: 499
       }
     },
     defaultSize: '200ml',
@@ -124,10 +108,9 @@ export const KESHIRA_PRODUCTS = {
     concern: 'Gentle Care & Sensitive Scalp',
     concernTag: 'Target: Daily Wash, Mild Cleansing & Sensitive Scalps',
     tagline: 'Ultra-Mild Daily Botanical Cleanser with Zero Stripping',
-    badge: '🎁 BUY 1 GET 1 FREE • COLOR SAFE',
+    badge: 'COLOR SAFE • pH 5.5',
     category: 'Gentle Care',
     productType: 'shampoo',
-    isBOGO: true,
     pH: '5.5 (Tear-Free Botanical Mildness)',
     rating: 4.8,
     reviewCount: 240,
@@ -140,18 +123,12 @@ export const KESHIRA_PRODUCTS = {
       '100ml': { 
         size: '100ml', 
         price: 149, 
-        originalPrice: 299,
-        bogoPairPrice: 249,
-        savings: 'BOGO: Buy 1 Get 1 FREE (Pay ₹249 for 2 Bottles • ₹125/bottle)',
-        bogoNotice: 'Buy 1 Get 1 Free • 2nd Bottle Free (₹249 for 2 Bottles)'
+        originalPrice: 299
       },
       '200ml': { 
         size: '200ml', 
         price: 249, 
-        originalPrice: 499,
-        bogoPairPrice: 449,
-        savings: 'BOGO: Buy 1 Get 1 FREE (Pay ₹449 for 2 Bottles • ₹225/bottle)',
-        bogoNotice: 'Buy 1 Get 1 Free • 2nd Bottle Free (₹449 for 2 Bottles)'
+        originalPrice: 499
       }
     },
     defaultSize: '200ml',
@@ -179,10 +156,9 @@ export const KESHIRA_PRODUCTS = {
     concern: 'Root Nourishment & Deep Conditioning',
     concernTag: 'Essential 1st Step: Follicle Nutrition & Scalp Therapy',
     tagline: 'Traditional 14-Herb Cold-Cooked Sesame Oil Infusion',
-    badge: '🎁 BUY 1 GET 1 FREE • NON-STICKY',
+    badge: 'NON-STICKY • 14-HERB INFUSION',
     category: 'Oil',
     productType: 'oil',
-    isBOGO: true,
     pH: 'Naturally Neutral Lipid Base',
     rating: 4.9,
     reviewCount: 680,
@@ -195,18 +171,12 @@ export const KESHIRA_PRODUCTS = {
       '100ml': { 
         size: '100ml', 
         price: 299, 
-        originalPrice: 499, 
-        bogoPairPrice: 349,
-        savings: 'BOGO: Buy 1 Get 1 FREE (Pay ₹349 for 2 Bottles • ₹175/bottle)',
-        bogoNotice: 'Buy 1 Get 1 Free • 2nd Bottle Free (₹349 for 2 Bottles)'
+        originalPrice: 499
       },
       '200ml': { 
         size: '200ml', 
         price: 399, 
-        originalPrice: 699, 
-        bogoPairPrice: 549,
-        savings: 'BOGO: Buy 1 Get 1 FREE (Pay ₹549 for 2 Bottles • ₹275/bottle)',
-        bogoNotice: 'Buy 1 Get 1 Free • 2nd Bottle Free (₹549 for 2 Bottles)'
+        originalPrice: 699
       }
     },
     defaultSize: '200ml',
@@ -397,7 +367,6 @@ let cachedProducts = null;
 
 // Default Offers & Coupon Codes Configuration
 export const DEFAULT_STORE_OFFERS = {
-  isBogoEnabled: true,
   freeShippingAbove: 300,
   isFreeShippingOfferEnabled: true,
   promoPopupOfferEnabled: true,
@@ -461,7 +430,6 @@ export const saveActiveOffers = async (offers) => {
         .from('store_promotions')
         .upsert({
           id: 'global',
-          is_bogo_enabled: offers.isBogoEnabled !== false,
           free_shipping_above: offers.freeShippingAbove || 300,
           is_free_shipping_enabled: offers.isFreeShippingOfferEnabled !== false,
           promo_popup_enabled: offers.promoPopupOfferEnabled !== false,
@@ -503,7 +471,6 @@ export const resetOffersToDefault = async () => {
         .from('store_promotions')
         .upsert({
           id: 'global',
-          is_bogo_enabled: DEFAULT_STORE_OFFERS.isBogoEnabled,
           free_shipping_above: DEFAULT_STORE_OFFERS.freeShippingAbove,
           is_free_shipping_enabled: DEFAULT_STORE_OFFERS.isFreeShippingOfferEnabled,
           promo_popup_enabled: DEFAULT_STORE_OFFERS.promoPopupOfferEnabled,
@@ -564,17 +531,14 @@ export const saveActiveProducts = async (newProducts) => {
           concern: prod.concern || '',
           category: prod.category || '',
           product_type: prod.productType || 'shampoo',
-          is_bogo: Boolean(prod.isBOGO),
           rating: Number(prod.rating) || 5.0,
           review_count: Number(prod.reviewCount) || 0,
           stock_quantity: prod.stockQuantity !== undefined ? Number(prod.stockQuantity) : 100,
           is_in_stock: prod.isInStock !== undefined ? Boolean(prod.isInStock) : true,
           price_100ml: Number(prod.prices?.['100ml']?.price) || 299,
           mrp_100ml: Number(prod.prices?.['100ml']?.originalPrice) || 399,
-          bogo_100ml: Number(prod.prices?.['100ml']?.bogoPairPrice) || 299,
           price_200ml: Number(prod.prices?.['200ml']?.price) || 499,
           mrp_200ml: Number(prod.prices?.['200ml']?.originalPrice) || 599,
-          bogo_200ml: Number(prod.prices?.['200ml']?.bogoPairPrice) || 499,
           updated_at: new Date().toISOString()
         };
         const { error } = await supabase.from('products').upsert(row);
@@ -605,15 +569,12 @@ export const resetProductsToDefault = async () => {
           concern: prod.concern,
           category: prod.category,
           product_type: prod.productType,
-          is_bogo: Boolean(prod.isBOGO),
           rating: Number(prod.rating),
           review_count: Number(prod.reviewCount),
           price_100ml: Number(prod.prices['100ml']?.price),
           mrp_100ml: Number(prod.prices['100ml']?.originalPrice),
-          bogo_100ml: Number(prod.prices['100ml']?.bogoPairPrice),
           price_200ml: Number(prod.prices['200ml']?.price),
           mrp_200ml: Number(prod.prices['200ml']?.originalPrice),
-          bogo_200ml: Number(prod.prices['200ml']?.bogoPairPrice),
           updated_at: new Date().toISOString()
         };
         await supabase.from('products').upsert(row);
@@ -631,11 +592,9 @@ const mergeDbProductWithDefaults = (dbRow, fallbackProd) => {
   if (!fallbackProd) return null;
   const p100 = Number(dbRow.price_100ml) || fallbackProd.prices['100ml'].price;
   const mrp100 = Number(dbRow.mrp_100ml) || fallbackProd.prices['100ml'].originalPrice;
-  const bogo100 = Number(dbRow.bogo_100ml) || fallbackProd.prices['100ml'].bogoPairPrice;
 
   const p200 = Number(dbRow.price_200ml) || fallbackProd.prices['200ml'].price;
   const mrp200 = Number(dbRow.mrp_200ml) || fallbackProd.prices['200ml'].originalPrice;
-  const bogo200 = Number(dbRow.bogo_200ml) || fallbackProd.prices['200ml'].bogoPairPrice;
 
   return {
     ...fallbackProd,
@@ -645,7 +604,6 @@ const mergeDbProductWithDefaults = (dbRow, fallbackProd) => {
     concern: dbRow.concern || fallbackProd.concern,
     category: dbRow.category || fallbackProd.category,
     productType: dbRow.product_type || fallbackProd.productType,
-    isBOGO: Boolean(dbRow.is_bogo),
     rating: Number(dbRow.rating) || fallbackProd.rating,
     reviewCount: Number(dbRow.review_count) || fallbackProd.reviewCount,
     stockQuantity: dbRow.stock_quantity !== null && dbRow.stock_quantity !== undefined ? Number(dbRow.stock_quantity) : 100,
@@ -654,18 +612,12 @@ const mergeDbProductWithDefaults = (dbRow, fallbackProd) => {
       '100ml': {
         size: '100ml',
         price: p100,
-        originalPrice: mrp100,
-        bogoPairPrice: bogo100,
-        savings: `BOGO: Buy 1 Get 1 FREE (Pay ₹${bogo100} for 2 Bottles • ₹${Math.round(bogo100 / 2)}/bottle)`,
-        bogoNotice: `Buy 1 Get 1 Free • 2nd Bottle Free (₹${bogo100} for 2 Bottles)`
+        originalPrice: mrp100
       },
       '200ml': {
         size: '200ml',
         price: p200,
-        originalPrice: mrp200,
-        bogoPairPrice: bogo200,
-        savings: `BOGO: Buy 1 Get 1 FREE (Pay ₹${bogo200} for 2 Bottles • ₹${Math.round(bogo200 / 2)}/bottle)`,
-        bogoNotice: `Buy 1 Get 1 Free • 2nd Bottle Free (₹${bogo200} for 2 Bottles)`
+        originalPrice: mrp200
       }
     }
   };
@@ -689,7 +641,6 @@ export const initSupabaseStoreSettings = async () => {
       const current = cachedOffers || getActiveOffers();
       cachedOffers = {
         ...current,
-        isBogoEnabled: Boolean(p.is_bogo_enabled),
         freeShippingAbove: Number(p.free_shipping_above) || 300,
         isFreeShippingOfferEnabled: Boolean(p.is_free_shipping_enabled),
         promoPopupOfferEnabled: Boolean(p.promo_popup_enabled)
@@ -740,7 +691,6 @@ export const initSupabaseStoreSettings = async () => {
         if (!p) return;
         cachedOffers = {
           ...(cachedOffers || getActiveOffers()),
-          isBogoEnabled: Boolean(p.is_bogo_enabled),
           freeShippingAbove: Number(p.free_shipping_above) || 300,
           isFreeShippingOfferEnabled: Boolean(p.is_free_shipping_enabled),
           promoPopupOfferEnabled: Boolean(p.promo_popup_enabled)
@@ -851,7 +801,7 @@ export const getProductsWithLiveRatings = (baseProducts, reviewsList = []) => {
 // Always respects the live product.prices configured by the admin in Supabase/catalog.
 // - price: The active selling price for a single unit (e.g. ₹149/₹249 for shampoo, ₹299/₹399 for oil).
 // - originalPrice: The printed MRP (e.g. ₹299/₹499/₹699).
-export const getEffectiveProductPrice = (priceData, isBogoActive = true) => {
+export const getEffectiveProductPrice = (priceData) => {
   if (!priceData) return { price: 249, originalPrice: 399, isDiscounted: false };
 
   const sellingPrice = Number(priceData.price) || 249;

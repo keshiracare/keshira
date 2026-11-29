@@ -27,7 +27,7 @@ export default async function handler(req, res) {
       return res.status(401).json({ success: false, error: 'Unauthorized: Admin authentication required.' });
     }
 
-    // 2. PUT /api/products -> Update a product (prices, B1G1 status, etc.)
+    // 2. PUT /api/products -> Update a product (prices, etc.)
     if (req.method === 'PUT') {
       const { id, ...updates } = req.body;
       if (!id) return res.status(400).json({ success: false, error: 'Product id is required.' });

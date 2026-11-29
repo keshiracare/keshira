@@ -33,33 +33,9 @@ export default async function handler(req, res) {
       return res.status(401).json({ success: false, error: 'Unauthorized: Admin authentication required.' });
     }
 
-    // 2. PUT /api/offers -> Update promotions, coupons, or master B1G1 switch
+    // 2. PUT /api/offers -> Update promotions or coupons
     if (req.method === 'PUT') {
-      const { promotions, coupon, masterBogo } = req.body;
-
-      // Handle master B1G1 toggle synchronization
-      if (typeof masterBogo === 'boolean') {
-        // A. Update store_promotions (id is 'global')
-        const { error: promoErr } = await supabase
-          .from('store_promotions')
-          .update({ is_bogo_enabled: masterBogo, updated_at: new Date().toISOString() })
-          .eq('id', 'global');
-
-        if (promoErr) return res.status(500).json({ success: false, error: promoErr.message });
-
-        // B. Cascade to all products so product-level B1G1 stays synchronized
-        const { error: prodErr } = await supabase
-          .from('products')
-          .update({ is_bogo: masterBogo, updated_at: new Date().toISOString() })
-          .neq('id', 'dummy');
-
-        if (prodErr) return res.status(500).json({ success: false, error: prodErr.message });
-
-        return res.status(200).json({
-          success: true,
-          message: `Master B1G1 set to ${masterBogo} and cascaded to all products.`
-        });
-      }
+      const { promotions, coupon } = req.body;
 
       // Handle store_promotions general update
       if (promotions) {

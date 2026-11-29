@@ -461,23 +461,9 @@ export default function AdminPage({ onNavigateHome }) {
       [key]: updatedValue
     };
 
-    // If toggling B1G1 master offer, synchronize all products in the catalog as well!
-    if (key === 'isBogoEnabled') {
-      const updatedCatalog = { ...productsCatalog };
-      Object.keys(updatedCatalog).forEach(prodKey => {
-        updatedCatalog[prodKey] = {
-          ...updatedCatalog[prodKey],
-          isBOGO: updatedValue
-        };
-      });
-      setProductsCatalog(updatedCatalog);
-      saveActiveProducts(updatedCatalog);
-    }
-
     setStoreOffers(updated);
     saveActiveOffers(updated);
-    const label = key === 'isBogoEnabled' ? 'Buy 1 Get 1 Free (B1G1)' : 'Free Shipping';
-    showToast(`🔔 ${label} is now ${updatedValue ? 'ENABLED' : 'PAUSED'}`);
+    showToast(`🔔 Free Shipping is now ${updatedValue ? 'ENABLED' : 'PAUSED'}`);
   };
 
   const handleToggleCoupon = (couponCode) => {
@@ -3235,95 +3221,6 @@ export default function AdminPage({ onNavigateHome }) {
               gap: '20px',
               marginBottom: '32px'
             }}>
-              {/* 1. B1G1 Toggle Card */}
-              <div style={{
-                backgroundColor: '#FFFFFF',
-                borderRadius: '16px',
-                border: storeOffers.isBogoEnabled ? '2px solid #86EFAC' : '1px solid #E5E7EB',
-                padding: '22px',
-                boxShadow: '0 2px 6px rgba(0,0,0,0.02)',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between'
-              }}>
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontSize: '1.4rem' }}>🎁</span>
-                      <span style={{
-                        fontSize: '0.72rem',
-                        fontWeight: 700,
-                        padding: '3px 8px',
-                        borderRadius: '12px',
-                        backgroundColor: storeOffers.isBogoEnabled ? '#DCFCE7' : '#FEE2E2',
-                        color: storeOffers.isBogoEnabled ? '#15803D' : '#991B1B'
-                      }}>
-                        {storeOffers.isBogoEnabled ? 'LIVE & ACTIVE' : 'PAUSED'}
-                      </span>
-                    </div>
-
-                    {/* Switch Toggle */}
-                    <button
-                      type="button"
-                      onClick={() => handleToggleOffer('isBogoEnabled')}
-                      style={{
-                        width: '46px',
-                        height: '26px',
-                        borderRadius: '13px',
-                        backgroundColor: storeOffers.isBogoEnabled ? '#10B981' : '#D1D5DB',
-                        border: 'none',
-                        cursor: 'pointer',
-                        position: 'relative',
-                        transition: 'background-color 0.2s ease',
-                        padding: 0,
-                        outline: 'none'
-                      }}
-                      title="Toggle B1G1 Store Offer"
-                    >
-                      <div style={{
-                        width: '20px',
-                        height: '20px',
-                        borderRadius: '50%',
-                        backgroundColor: '#FFFFFF',
-                        position: 'absolute',
-                        top: '3px',
-                        left: storeOffers.isBogoEnabled ? '23px' : '3px',
-                        transition: 'left 0.2s ease',
-                        boxShadow: '0 1px 3px rgba(0,0,0,0.2)'
-                      }} />
-                    </button>
-                  </div>
-
-                  <h4 style={{ margin: '0 0 6px', fontSize: '1.05rem', color: '#111827', fontWeight: 700 }}>
-                    Buy 1 Get 1 Free (B1G1)
-                  </h4>
-                  <p style={{ margin: 0, fontSize: '0.82rem', color: '#6B7280', lineHeight: 1.45 }}>
-                    When enabled, buying 1 bottle auto-adds 2nd free companion bottle of same type and size.
-                  </p>
-                </div>
-
-                <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px solid #F3F4F6' }}>
-                  <button
-                    type="button"
-                    onClick={() => handleToggleOffer('isBogoEnabled')}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      border: 'none',
-                      fontSize: '0.82rem',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      backgroundColor: storeOffers.isBogoEnabled ? '#FEE2E2' : '#122B19',
-                      color: storeOffers.isBogoEnabled ? '#991B1B' : '#FAF7F2',
-                      transition: 'all 0.15s'
-                    }}
-                  >
-                    {storeOffers.isBogoEnabled ? '⏸️ Click to Pause Offer' : '▶️ Click to Activate Offer'}
-                  </button>
-                </div>
-              </div>
-
               {/* 2. Free Express Shipping Card */}
               <div style={{
                 backgroundColor: '#FFFFFF',

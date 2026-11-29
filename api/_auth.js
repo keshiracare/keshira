@@ -10,7 +10,7 @@ export function setCorsHeaders(req, res, methods = 'GET, POST, PUT, DELETE, OPTI
 }
 
 export function isAdminAuthenticated(req) {
-  const adminSecret = process.env.ADMIN_API_SECRET || process.env.VITE_ADMIN_PASSCODE || 'admin123';
+  const adminSecret = process.env.ADMIN_API_SECRET;
   const authHeader = req.headers['authorization'] || '';
   const tokenHeader = req.headers['x-admin-token'] || '';
 

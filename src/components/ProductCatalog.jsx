@@ -89,10 +89,8 @@ export default function ProductCatalog({ onAddToCart, cart = [], onGoToBag, stor
     const isOil = product.productType === 'oil' || product.id?.includes('oil');
     const defaultPrice = size === '100ml' ? (isOil ? 299 : 149) : (isOil ? 399 : 249);
     const defaultMrp = size === '100ml' ? (isOil ? 499 : 299) : (isOil ? 699 : 499);
-    const defaultBogo = size === '100ml' ? (isOil ? 349 : 249) : (isOil ? 549 : 449);
-    const rawPriceInfo = product.prices?.[size] || { price: defaultPrice, originalPrice: defaultMrp, bogoPairPrice: defaultBogo };
-    const isBogoActive = Boolean(storeOffers?.isBogoEnabled);
-    const effectivePrice = getEffectiveProductPrice(rawPriceInfo, isBogoActive);
+    const rawPriceInfo = product.prices?.[size] || { price: defaultPrice, originalPrice: defaultMrp };
+    const effectivePrice = getEffectiveProductPrice(rawPriceInfo);
     const targetEl = e?.currentTarget || e?.target;
 
     if (onAddToCart) {
@@ -105,11 +103,9 @@ export default function ProductCatalog({ onAddToCart, cart = [], onGoToBag, stor
         subVariant: product.shortName,
         price: effectivePrice.price,
         originalPrice: effectivePrice.originalPrice,
-        bogoPairPrice: rawPriceInfo.bogoPairPrice,
         quantity: 1,
         image: product.images?.primary || '/assets/Keshira Herbal Oil.jpeg',
         purchaseType: 'one-time',
-        isBOGO: isBogoActive,
         frequency: null
       }, targetEl);
       showNotice(product.shortName);
@@ -178,8 +174,7 @@ export default function ProductCatalog({ onAddToCart, cart = [], onGoToBag, stor
           {filteredProducts.map(product => {
             const currentSize = selectedSizes[product.id] || '200ml';
             const rawPriceData = product.prices[currentSize];
-            const isBogoActive = Boolean(storeOffers?.isBogoEnabled);
-            const priceData = getEffectiveProductPrice(rawPriceData, isBogoActive);
+            const priceData = getEffectiveProductPrice(rawPriceData);
 
             return (
               <div key={product.id} className="product-showcase-card">
@@ -188,9 +183,6 @@ export default function ProductCatalog({ onAddToCart, cart = [], onGoToBag, stor
                 <div className="product-image-container">
                   <div className="product-tag-row">
                     <span className="product-ph-pill">{product.pH.split(' ')[0]}</span>
-                    {isBogoActive && (
-                      <span className="product-bogo-pill">Buy 1 Get 1 Free</span>
-                    )}
                   </div>
                   
                   <div className="product-img-wrapper">
@@ -240,7 +232,7 @@ export default function ProductCatalog({ onAddToCart, cart = [], onGoToBag, stor
                     <div className="size-buttons-group">
                       {Object.keys(product.prices).map(sizeKey => {
                         const rawSizeInfo = product.prices[sizeKey];
-                        const sizeInfo = getEffectiveProductPrice(rawSizeInfo, isBogoActive);
+                        const sizeInfo = getEffectiveProductPrice(rawSizeInfo, Boolean(product.isBogo));
                         const isActive = currentSize === sizeKey;
                         return (
                           <button
@@ -266,11 +258,6 @@ export default function ProductCatalog({ onAddToCart, cart = [], onGoToBag, stor
                       {priceData.isDiscounted && (
                         <div className="product-price-original">
                           ₹{priceData.originalPrice}
-                        </div>
-                      )}
-                      {isBogoActive && (
-                        <div className="bogo-dispatch-note">
-                          Buy 1 Get 1 Free (₹{rawPriceData.bogoPairPrice} for 2)
                         </div>
                       )}
                     </div>

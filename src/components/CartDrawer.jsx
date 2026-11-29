@@ -217,57 +217,8 @@ export default function CartDrawer({
     item.id?.includes('bundle')
   );
 
-  // Group B1G1 items strictly by category (Shampoo with Shampoo, Oil with Oil) and bottle size
-  // Note: Only items of the same product type (shampoo vs oil) and same size are paired together
-  const bogoGroups = {};
-  cart.forEach(item => {
-    if (item.purchaseType !== 'bundle') {
-      const type = item.productType || (item.id?.includes('oil') || item.title?.toLowerCase().includes('oil') ? 'oil' : 'shampoo');
-      const size = item.variant || '200ml';
-      const key = `${type}-${size}`;
-      if (!bogoGroups[key]) {
-        bogoGroups[key] = { type, size, paidCount: 0, freeCount: 0, items: [] };
-      }
-      if (item.isFreeBogoItem || item.price === 0) {
-        bogoGroups[key].freeCount += item.quantity;
-      } else {
-        bogoGroups[key].paidCount += item.quantity;
-      }
-      bogoGroups[key].items.push(item);
-    }
-  });
-
-  let bogoDiscount = 0;
-  const bogoPrompts = [];
-
-  if (storeOffers.isBogoEnabled) {
-    Object.values(bogoGroups).forEach(group => {
-      const isOil = group.type === 'oil';
-      const paidSample = group.items.find(item => !item.isFreeBogoItem && item.price > 0);
-      const paidPrice = paidSample?.price || (group.size === '100ml' ? (isOil ? 399 : 299) : (isOil ? 599 : 499));
-      const pairPrice = paidSample?.bogoPairPrice || (group.size === '100ml' ? (isOil ? 399 : 299) : (isOil ? 599 : 499));
-      const pairs = Math.min(group.paidCount, group.freeCount);
-
-      if (pairs > 0) {
-        // Customer gets pair discount down to bogoPairPrice
-        const savingsPerPair = Math.max(0, paidPrice - pairPrice);
-        bogoDiscount += pairs * savingsPerPair;
-      }
-
-      // If customer has a single paid bottle without a free bottle
-      if (group.paidCount > group.freeCount) {
-        const catLabel = group.type === 'oil' ? 'Herbal Hair Oil' : 'Herbal Shampoo';
-        bogoPrompts.push({
-          type: group.type,
-          size: group.size,
-          text: `🎁 2nd ${group.size} ${catLabel} added FREE! B1G1 deal applied: Pay only ₹${pairPrice} total!`
-        });
-      }
-    });
-  }
-
   const grossSubtotal = calculateSubtotal();
-  const subtotal = Math.max(0, grossSubtotal - bogoDiscount);
+  const subtotal = grossSubtotal;
   const shippingThreshold = 300; // Free shipping threshold in Rs
   
   // Free shipping if:
@@ -532,7 +483,7 @@ export default function CartDrawer({
                             fontWeight: 700,
                             letterSpacing: '0.02em'
                           }}>
-                            {item.isFreeGiftItem ? '🎁 COMPLIMENTARY GIFT' : '🎁 FREE B1G1'}
+                            {item.isFreeGiftItem ? '🎁 COMPLIMENTARY GIFT' : '🎁 FREE GIFT'}
                           </span>
                         )}
                       </div>
@@ -628,7 +579,7 @@ export default function CartDrawer({
           }}>
             {/* Top Savings Pill Banner */}
             <div style={{
-              backgroundColor: (bogoDiscount + discountAmount) > 0 ? '#0D9488' : '#111827',
+              backgroundColor: discountAmount > 0 ? '#0D9488' : '#111827',
               color: '#FFFFFF',
               textAlign: 'center',
               padding: '6px 12px',
@@ -642,10 +593,10 @@ export default function CartDrawer({
               justifyContent: 'center',
               gap: '6px'
             }}>
-              <span>{(bogoDiscount + discountAmount) > 0 ? '🏷️' : '🌿'}</span>
+              <span>{discountAmount > 0 ? '🏷️' : '🌿'}</span>
               <span>
-                {(bogoDiscount + discountAmount) > 0 
-                  ? `₹${bogoDiscount + discountAmount}.00 Saved so far!`
+                {discountAmount > 0 
+                  ? `₹${discountAmount}.00 Saved so far!`
                   : '100% Botanical Cold-Infused Formulations'}
               </span>
             </div>
@@ -908,13 +859,6 @@ export default function CartDrawer({
                   <span>₹{grossSubtotal}</span>
                 </div>
 
-                {bogoDiscount > 0 && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#16A34A', fontWeight: 600 }}>
-                    <span>🎁 Buy 1 Get 1 Free Savings</span>
-                    <span>-₹{bogoDiscount}</span>
-                  </div>
-                )}
-
                 {discountAmount > 0 && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', color: '#16A34A', fontWeight: 600 }}>
                     <span>🏷️ Promo Discount ({appliedDiscount}% OFF{promoCode ? ` - ${promoCode}` : ''})</span>
@@ -946,7 +890,7 @@ export default function CartDrawer({
                   <span style={{ fontSize: '0.92rem' }}>₹{total}</span>
                 </div>
 
-                {(bogoDiscount + discountAmount) > 0 && (
+                {discountAmount > 0 && (
                   <div style={{
                     marginTop: '2px',
                     fontSize: '0.72rem',
@@ -957,7 +901,7 @@ export default function CartDrawer({
                     borderRadius: '4px',
                     textAlign: 'center'
                   }}>
-                    🎉 You are saving ₹{bogoDiscount + discountAmount}.00 on this order!
+                    🎉 You are saving ₹{discountAmount}.00 on this order!
                   </div>
                 )}
               </div>
@@ -974,8 +918,7 @@ export default function CartDrawer({
               onClick={() => {
                 onCheckout({ 
                   subtotal, 
-                  discount: discountAmount + bogoDiscount, 
-                  bogoDiscount,
+                  discount: discountAmount, 
                   couponDiscount: discountAmount,
                   couponCode: appliedDiscount > 0 ? promoCode : '',
                   shipping: shippingCost, 

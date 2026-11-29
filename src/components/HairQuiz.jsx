@@ -433,7 +433,7 @@ export default function HairQuiz({ onAddToCart, storeOffers: propStoreOffers }) 
                       cursor: 'pointer'
                     }}
                   >
-                    Single Shampoo (₹{rec.shampoo.prices['200ml'].price}{isBogoActive ? ' • BOGO Available' : ''})
+                    Single Shampoo (₹{rec.shampoo.prices['200ml'].price})
                   </button>
                   <button
                     type="button"

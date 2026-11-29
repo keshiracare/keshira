@@ -85,8 +85,7 @@ export default function BestSellersPage({ onAddToCart, cart = [], onGoToBag, onN
   const handleAdd = (prod, e) => {
     const size = selectedSizes[prod.id] || '200ml';
     const rawPriceData = prod.prices[size];
-    const isBogoActive = Boolean(storeOffers?.isBogoEnabled);
-    const priceData = getEffectiveProductPrice(rawPriceData, isBogoActive);
+    const priceData = getEffectiveProductPrice(rawPriceData);
     const targetEl = e?.currentTarget || e?.target;
 
     if (onAddToCart) {
@@ -99,11 +98,9 @@ export default function BestSellersPage({ onAddToCart, cart = [], onGoToBag, onN
         subVariant: prod.shortName,
         price: priceData.price,
         originalPrice: priceData.originalPrice,
-        bogoPairPrice: rawPriceData.bogoPairPrice,
         quantity: 1,
         image: prod.images.primary,
         purchaseType: 'one-time',
-        isBOGO: isBogoActive,
         frequency: null
       }, targetEl);
       showToast(prod.shortName);
@@ -269,12 +266,6 @@ export default function BestSellersPage({ onAddToCart, cart = [], onGoToBag, onN
 
                 {/* Footer with Price and Add to Bag */}
                 <div style={{ padding: '0 20px 20px 20px' }}>
-                  {isBogoActive && (
-                    <div style={{ backgroundColor: '#F0F4F0', color: 'var(--color-primary, #2D3E2F)', padding: '4px 8px', borderRadius: '6px', fontSize: '0.72rem', fontWeight: 700, marginBottom: '10px', textAlign: 'center', border: '1px solid #C8D6C9' }}>
-                      🎁 BUY 1 GET 1 FREE • 2x {currentSize} Dispatched
-                    </div>
-                  )}
-
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
                     <div>
                       <span style={{ fontSize: '1.4rem', fontWeight: 900, color: 'var(--color-primary, #2D3E2F)' }}>
@@ -286,11 +277,6 @@ export default function BestSellersPage({ onAddToCart, cart = [], onGoToBag, onN
                         </span>
                       )}
                     </div>
-                    {isBogoActive && (
-                      <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--color-primary, #2D3E2F)' }}>
-                        {rawPriceData.savings}
-                      </span>
-                    )}
                   </div>
 
                   {(() => {

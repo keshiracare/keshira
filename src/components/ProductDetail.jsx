@@ -358,23 +358,14 @@ export default function ProductDetail({ onAddToCart, cart = [], onGoToBag, store
                 ₹{originalPrice}
               </span>
             )}
-            {((isBundle && originalPrice > price) || (!isBundle && isBogoActive) || (!isBundle && !isBogoActive && originalPrice > price)) && (
+            {originalPrice > price && (
               <span style={{ fontSize: '0.78rem', backgroundColor: '#E8F5E9', color: '#166534', fontWeight: 700, padding: '3px 10px', borderRadius: '12px' }}>
                 {isBundle 
                   ? `Save ₹${bundleData ? bundleData.savings : (originalPrice - price)} (Duo Deal) + Free Delivery` 
-                  : isBogoActive
-                    ? 'BOGO: Buy 1 Get 1 FREE' 
-                    : `Save ₹${originalPrice - price}`}
+                  : `Save ₹${originalPrice - price}`}
               </span>
             )}
           </div>
-
-          {!isBundle && Boolean(storeOffers?.isBogoEnabled) && (
-            <div style={{ backgroundColor: '#FEF3C7', color: '#92400E', padding: '10px 14px', borderRadius: '8px', fontSize: '0.82rem', fontWeight: 700, border: '1px solid #FCD34D', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span>🎁</span>
-              <span>BUY 1 GET 1 FREE: Add 2 bottles of {currentProduct.shortName} and pay only ₹{currentProduct.prices[activeVariant]?.bogoPairPrice} total!</span>
-            </div>
-          )}
 
           {/* Who It's For & Not For Diagnostic Box */}
           {!isBundle && (
